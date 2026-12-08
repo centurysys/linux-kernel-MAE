@@ -1,0 +1,74 @@
+// SPDX-License-Identifier: (GPL-2.0+ OR MIT)
+/*
+ * at91-centurysys-gemini3-09.dts - Device Tree file for Century Systems Gemini3 board
+ *
+ * Copyright (C) 2023-2026 Century Systems
+ */
+/dts-v1/;
+#include "at91-centurysys-gemini-common.dtsi"
+
+/ {
+	model = "Century Systems Gemini3";
+	compatible = "atmel,sama5d2-gemini", "atmel,sama5d2", "atmel,sama5";
+
+	vadc_fixed: regulator-adc {
+		compatible = "regulator-fixed";
+		regulator-name = "VADC_5V";
+		regulator-min-microvolt = <5000000>;
+		regulator-max-microvolt = <5000000>;
+	};
+};
+
+&leds {
+	dc12v_ctrl {
+		label = "DC12V_CTRL";
+		gpios = <&pioA PIN_PD23 GPIO_ACTIVE_HIGH>;
+	};
+};
+
+&leds_ioexp {
+	adc_power {
+		label = "ADC_VCC_ON";
+		gpios = <&tca9538 4 GPIO_ACTIVE_LOW>;
+	};
+};
+
+&i2c1 {
+	/* AD Converter #1 */
+	ltc2487_1: ltc2487@14 {
+		compatible = "lltc,ltc2487";
+		reg = <0x14>;
+		vref-supply = <&vadc_fixed>;
+	};
+
+	/* AD Converter #2 */
+	ltc2487_2: ltc2487@16 {
+		compatible = "lltc,ltc2487";
+		reg = <0x16>;
+		vref-supply = <&vadc_fixed>;
+	};
+
+	/* ADC Power */
+	tca9538: tca9538@71 {
+		compatible = "nxp,pca9538";
+		reg = <0x71>;
+		gpio-controller;
+		#gpio-cells = <2>;
+		gpio-line-names = "",
+				  "",
+				  "",
+				  "",
+				  "DISO_PDIS_N",
+				  "",
+				  "",
+				  "";
+	};
+};
+
+&io_exp {
+	gpio-line-names = "Mobile_Power_MSP430", "", "", "", "", "", "", "SIM2_SEL",
+			  "", "", "", "", "", "", "", "", /* Reserved */
+			  "", "", "", "", "", "", "", "", /* Reserved */
+			  "", "", "", "", "", "", "", "", /* Reserved */
+			  "", "", "", "", "", "", "", ""; /* Reserved */
+};

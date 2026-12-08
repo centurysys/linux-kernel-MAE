@@ -9,6 +9,7 @@ DTC_FLAGS_at91-centurysys-gemini-01 := -@
 DTC_FLAGS_at91-centurysys-gemini-02 := -@
 DTC_FLAGS_at91-centurysys-gemini-03 := -@
 DTC_FLAGS_at91-centurysys-gemini2-02 := -@
+DTC_FLAGS_at91-centurysys-gemini3-09 := -@
 DTC_FLAGS_at91-sama5d27_som1_ek := -@
 DTC_FLAGS_at91-sama5d27_wlsom1_ek := -@
 DTC_FLAGS_at91-sama5d29_curiosity := -@
@@ -88,6 +89,7 @@ dtb-$(CONFIG_SOC_SAM_V7) += \
 	at91-centurysys-gemini-02.dtb \
 	at91-centurysys-gemini-03.dtb \
 	at91-centurysys-gemini2-02.dtb \
+	at91-centurysys-gemini3-09.dtb \
 	at91-centurysys-gemini-01-overlay.dtbo \
 	at91-centurysys-gemini-02-overlay.dtbo \
 	at91-centurysys-gemini-03-overlay.dtbo \
