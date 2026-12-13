@@ -14,49 +14,55 @@
 
 / {
 	compatible = "atmel,sama5d2-gemini", "atmel,sama5d2", "atmel,sama5";
-};
 
-&i2c1 {
-	#address-cells = <1>;
-	#size-cells = <0>;
-	/* WLAN/BLE Option (xio_id: 0x01) */
-	tca9538: tca9538@70 {
-		compatible = "nxp,pca9538";
-		reg = <0x70>;
-		gpio-controller;
-		#gpio-cells = <2>;
-		gpio-line-names = "WLAN_LED_R",
-				  "WLAN_LED_G",
-				  "Reserved2",
-				  "Reserved3",
-				  "Reserved4",
-				  "USB_VBUS_STAT",
-				  "ULP_WAKEUP",
-				  "WL_RESET_N";
-	};
-};
-
-&leds {
-	tca953x_wlan_red {
-		label = "WLAN_R";
-		gpios = <&tca9538 0 GPIO_ACTIVE_LOW>;
+	fragment@0 {
+		target = <&i2c1>;
+		__overlay__ {
+			#address-cells = <1>;
+			#size-cells = <0>;
+			/* WLAN/BLE Option (xio_id: 0x01) */
+			tca9538: tca9538@70 {
+				compatible = "nxp,pca9538";
+				reg = <0x70>;
+				gpio-controller;
+				#gpio-cells = <2>;
+				gpio-line-names = "WLAN_LED_R",
+						  "WLAN_LED_G",
+						  "Reserved2",
+						  "Reserved3",
+						  "Reserved4",
+						  "USB_VBUS_STAT",
+						  "ULP_WAKEUP",
+						  "WL_RESET_N";
+			};
+		};
 	};
 
-	tca953x_wlan_green {
-		label = "WLAN_G";
-		gpios = <&tca9538 1 GPIO_ACTIVE_LOW>;
-	};
+	fragment@1 {
+		target = <&leds>;
+		__overlay__ {
+			tca953x_wlan_red {
+				label = "WLAN_R";
+				gpios = <&tca9538 0 GPIO_ACTIVE_LOW>;
+			};
 
-	tca953x_ulp_wakeup {
-		label = "ULP_WAKEUP";
-		gpios = <&tca9538 6 GPIO_ACTIVE_HIGH>;
-	};
+			tca953x_wlan_green {
+				label = "WLAN_G";
+				gpios = <&tca9538 1 GPIO_ACTIVE_LOW>;
+			};
 
-	tca953x_wl_reset_n {
-		label = "WL_RESET";
-		gpios = <&tca9538 7 GPIO_ACTIVE_LOW>;
-		linux,default-trigger = "oneshot";
-		led-pattern = <500 100>;
-		default-state = "off";
+			tca953x_ulp_wakeup {
+				label = "ULP_WAKEUP";
+				gpios = <&tca9538 6 GPIO_ACTIVE_HIGH>;
+			};
+
+			tca953x_wl_reset_n {
+				label = "WL_RESET";
+				gpios = <&tca9538 7 GPIO_ACTIVE_LOW>;
+				linux,default-trigger = "oneshot";
+				led-pattern = <500 100>;
+				default-state = "off";
+			};
+		};
 	};
 };
