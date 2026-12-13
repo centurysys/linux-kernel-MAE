@@ -90,18 +90,18 @@ dtb-$(CONFIG_SOC_SAM_V7) += \
 	at91-centurysys-gemini-03.dtb \
 	at91-centurysys-gemini2-02.dtb \
 	at91-centurysys-gemini3-09.dtb \
-	at91-centurysys-gemini-01-overlay.dtbo \
-	at91-centurysys-gemini-02-overlay.dtbo \
-	at91-centurysys-gemini-03-overlay.dtbo \
-	at91-centurysys-gemini-06-overlay.dtbo \
-	at91-centurysys-gemini-07-overlay.dtbo \
-	at91-centurysys-gemini-08-overlay.dtbo \
-	at91-centurysys-gemini-09-overlay.dtbo \
-	at91-centurysys-gemini-0a-overlay.dtbo \
-	at91-centurysys-gemini-0c-overlay.dtbo \
-	at91-centurysys-gemini-0d-overlay.dtbo \
-	at91-centurysys-gemini-10-overlay.dtbo \
-	at91-centurysys-gemini-11-overlay.dtbo \
+	at91-centurysys-gemini-01.dtbo \
+	at91-centurysys-gemini-02.dtbo \
+	at91-centurysys-gemini-03.dtbo \
+	at91-centurysys-gemini-06.dtbo \
+	at91-centurysys-gemini-07.dtbo \
+	at91-centurysys-gemini-08.dtbo \
+	at91-centurysys-gemini-09.dtbo \
+	at91-centurysys-gemini-0a.dtbo \
+	at91-centurysys-gemini-0c.dtbo \
+	at91-centurysys-gemini-0d.dtbo \
+	at91-centurysys-gemini-10.dtbo \
+	at91-centurysys-gemini-11.dtbo \
 	at91-sama5d3_eds.dtb \
 	at91-sama5d3_ksz9477_evb.dtb \
 	at91-sama5d3_xplained.dtb \
