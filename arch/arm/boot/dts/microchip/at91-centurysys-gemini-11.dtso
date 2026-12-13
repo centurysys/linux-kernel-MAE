@@ -14,25 +14,34 @@
 
 / {
 	compatible = "atmel,sama5d2-gemini", "atmel,sama5d2", "atmel,sama5";
-};
 
-&pioA {
-	pinctrl_flx3_uart_default: flx3_usart_default {
-		pinmux = <PIN_PC20__FLEXCOM3_IO0>, /* TX */
-			 <PIN_PC19__FLEXCOM3_IO1>, /* RX */
-			 <PIN_PC21__FLEXCOM3_IO3>; /* CTS */
-		bias-disable;
+	fragment@0 {
+		target = <&pioA>;
+		__overlay__ {
+			pinctrl_flx3_uart_default: flx3_usart_default {
+				pinmux = <PIN_PC20__FLEXCOM3_IO0>, /* TX */
+					 <PIN_PC19__FLEXCOM3_IO1>, /* RX */
+					 <PIN_PC21__FLEXCOM3_IO3>; /* CTS */
+				bias-disable;
+			};
+		};
 	};
-};
 
-&flx3 {
-	atmel,flexcom-mode = <ATMEL_FLEXCOM_MODE_USART>;
-	status = "okay";
-};
+	fragment@1 {
+		target = <&flx3>;
+		__overlay__ {
+			atmel,flexcom-mode = <ATMEL_FLEXCOM_MODE_USART>;
+			status = "okay";
+		};
+	};
 
-/* uart8 is the FLX3 USART child in Linux 6.12. */
-&uart8 {
-	pinctrl-names = "default";
-	pinctrl-0 = <&pinctrl_flx3_uart_default>;
-	status = "okay";
+	/* uart8 is the FLX3 USART child in Linux 6.12. */
+	fragment@2 {
+		target = <&uart8>;
+		__overlay__ {
+			pinctrl-names = "default";
+			pinctrl-0 = <&pinctrl_flx3_uart_default>;
+			status = "okay";
+		};
+	};
 };
