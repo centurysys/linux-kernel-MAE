@@ -29,7 +29,8 @@
 &leds_ioexp {
 	adc_power {
 		label = "ADC_VCC_ON";
-		gpios = <&tca9538 4 GPIO_ACTIVE_LOW>;
+		gpios = <&tca9538 4 GPIO_ACTIVE_HIGH>;
+		default-state = "on";
 	};
 };
 
