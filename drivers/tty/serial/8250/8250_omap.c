@@ -12,6 +12,7 @@
 #include <linux/clk.h>
 #include <linux/device.h>
 #include <linux/io.h>
+#include <linux/kernel.h>
 #include <linux/module.h>
 #include <linux/serial_8250.h>
 #include <linux/serial_reg.h>
@@ -152,6 +153,7 @@ struct omap8250_priv {
 
 	struct pinctrl *pinctrl;
 	struct pinctrl_state *pinctrl_wakeup;
+	struct pinctrl_state *pinctrl_shutdown;
 };
 
 struct omap8250_dma_params {
@@ -1616,8 +1618,10 @@ static int omap8250_probe(struct platform_device *pdev)
 	pm_runtime_put_autosuspend(&pdev->dev);
 
 	priv->pinctrl = devm_pinctrl_get(&pdev->dev);
-	if (!IS_ERR_OR_NULL(priv->pinctrl))
+	if (!IS_ERR_OR_NULL(priv->pinctrl)) {
 		priv->pinctrl_wakeup = pinctrl_lookup_state(priv->pinctrl, "wakeup");
+		priv->pinctrl_shutdown = pinctrl_lookup_state(priv->pinctrl, "shutdown");
+	}
 
 	return 0;
 err:
@@ -1651,6 +1655,27 @@ static void omap8250_remove(struct platform_device *pdev)
 	pm_runtime_disable(&pdev->dev);
 	cpu_latency_qos_remove_request(&priv->pm_qos_request);
 	device_set_wakeup_capable(&pdev->dev, false);
+}
+
+static void omap8250_platform_shutdown(struct platform_device *pdev)
+{
+	struct omap8250_priv *priv = platform_get_drvdata(pdev);
+	struct uart_8250_port *up;
+	int ret;
+
+	if (system_state != SYSTEM_POWER_OFF || !priv || priv->line < 0 ||
+	    IS_ERR_OR_NULL(priv->pinctrl_shutdown))
+		return;
+
+	up = serial8250_get_port(priv->line);
+	if (uart_console(&up->port))
+		return;
+
+	/* Isolate the pins before handing control to the power-off firmware. */
+	ret = pinctrl_select_state(priv->pinctrl, priv->pinctrl_shutdown);
+	if (ret)
+		dev_err(&pdev->dev, "Failed to select shutdown pinctrl state: %d\n",
+			ret);
 }
 
 static int omap8250_prepare(struct device *dev)
@@ -1906,6 +1931,7 @@ static struct platform_driver omap8250_platform_driver = {
 	},
 	.probe			= omap8250_probe,
 	.remove			= omap8250_remove,
+	.shutdown		= omap8250_platform_shutdown,
 };
 module_platform_driver(omap8250_platform_driver);
 
