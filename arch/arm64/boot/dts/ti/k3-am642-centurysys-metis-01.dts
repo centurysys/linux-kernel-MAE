@@ -232,6 +232,13 @@
 		>;
 	};
 
+	main_uart0_pins_shutdown: main-uart0-shutdown-pins {
+		pinctrl-single,pins = <
+			/* Disable the TX driver; the external pull-up holds TXD high. */
+			AM64X_IOPAD(0x0234, (PIN_INPUT | (1 << 21)), 7) /* UART0_TXD, TX_DIS */
+		>;
+	};
+
 	main_uart1_pins_default: main-uart1-default-pins {
 		pinctrl-single,pins = <
 			AM64X_IOPAD(0x0240, PIN_INPUT, 0) 		/* (E15) UART1_RXD */
@@ -397,8 +404,9 @@
 };
 
 &main_uart0 {
-	pinctrl-names = "default";
+	pinctrl-names = "default", "shutdown";
 	pinctrl-0 = <&main_uart0_pins_default>;
+	pinctrl-1 = <&main_uart0_pins_shutdown>;
 	dtr-gpios = <&main_gpio0 27 GPIO_ACTIVE_LOW>;
 	dsr-gpios = <&main_gpio0 28 GPIO_ACTIVE_LOW>;
 	dcd-gpios = <&main_gpio0 29 GPIO_ACTIVE_LOW>;
