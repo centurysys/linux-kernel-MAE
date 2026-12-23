@@ -218,6 +218,30 @@ static bool ti_sci_pm_pd_is_on(struct ti_sci_genpd_provider *pd_provider,
 	return is_on;
 }
 
+static void ti_sci_pm_remove_domain(void *data)
+{
+	pm_genpd_remove(data);
+}
+
+static void ti_sci_pm_domain_remove(struct platform_device *pdev)
+{
+	of_genpd_del_provider(pdev->dev.of_node);
+}
+
+static int ti_sci_pm_domain_init(struct device *dev,
+				  struct ti_sci_pm_domain *pd,
+				  bool is_on)
+{
+	int ret;
+
+	ret = pm_genpd_init(&pd->pd, NULL, !is_on);
+	if (ret)
+		return ret;
+
+	return devm_add_action_or_reset(dev, ti_sci_pm_remove_domain,
+					&pd->pd);
+}
+
 static int ti_sci_pm_domain_probe(struct platform_device *pdev)
 {
 	struct device *dev = &pdev->dev;
@@ -226,8 +250,7 @@ static int ti_sci_pm_domain_probe(struct platform_device *pdev)
 	struct device_node *np __free(device_node) = NULL;
 	struct of_phandle_args args;
 	u32 max_id = 0;
-	int index;
-	int ret;
+	int index, ret;
 
 	pd_provider = devm_kzalloc(dev, sizeof(*pd_provider), GFP_KERNEL);
 	if (!pd_provider)
@@ -307,11 +330,16 @@ static int ti_sci_pm_domain_probe(struct platform_device *pdev)
 			bool is_on;
 
 			is_on = ti_sci_pm_pd_is_on(pd_provider, pd->idx);
-			pm_genpd_init(&pd->pd, NULL, !is_on);
+			ret = ti_sci_pm_domain_init(dev, pd, is_on);
+			if (ret)
+				return ret;
 		}
 	} else {
-		list_for_each_entry(pd, &pd_provider->pd_list, node)
-			pm_genpd_init(&pd->pd, NULL, !states[pd->idx]);
+		list_for_each_entry(pd, &pd_provider->pd_list, node) {
+			ret = ti_sci_pm_domain_init(dev, pd, states[pd->idx]);
+			if (ret)
+				return ret;
+		}
 	}
 
 	pd_provider->data.domains =
@@ -332,6 +360,7 @@ static int ti_sci_pm_domain_probe(struct platform_device *pdev)
 
 static struct platform_driver ti_sci_pm_domains_driver = {
 	.probe = ti_sci_pm_domain_probe,
+	.remove = ti_sci_pm_domain_remove,
 	.driver = {
 		.name = "ti_sci_pm_domains",
 		.of_match_table = ti_sci_pm_domain_matches,
