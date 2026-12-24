@@ -19,10 +19,20 @@
 		target = <&pioA>;
 		__overlay__ {
 			pinctrl_spi6_halow_default: spi6_halow_default {
-				gpio {
-					pinmux = <PIN_PC20__GPIO>,
-						 <PIN_PC21__GPIO>,
-						 <PIN_PC22__GPIO>;
+				reset {
+					pinmux = <PIN_PC20__GPIO>;
+					atmel,drive-strength = <ATMEL_PIO_DRVSTR_LO>;
+					bias-pull-up;
+					output-high;
+				};
+
+				busy {
+					pinmux = <PIN_PC21__GPIO>;
+					bias-pull-up;
+				};
+
+				wake {
+					pinmux = <PIN_PC22__GPIO>;
 					atmel,drive-strength = <ATMEL_PIO_DRVSTR_LO>;
 					bias-pull-up;
 					output-high;
@@ -95,11 +105,6 @@
 			halow_red {
 				label = "WLAN_R";
 				gpios = <&tca9538 0 GPIO_ACTIVE_LOW>;
-			};
-
-			halow_reset {
-				label = "HALOW_RESET";
-				gpios = <&pioA PIN_PC20 GPIO_ACTIVE_LOW>;
 			};
 		};
 	};
